@@ -1,0 +1,323 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sudoku Master</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <!-- Login Screen -->
+    <div id="login-screen" class="login-screen">
+        <div class="login-container">
+            <div class="login-header">
+                <div class="login-icon">
+                    <i class="fas fa-puzzle-piece"></i>
+                </div>
+                <h1>Sudoku Master</h1>
+                <p>Enter your player name to begin your puzzle journey</p>
+            </div>
+
+            <form id="login-form" class="login-form">
+                <div class="form-group">
+                    <label for="player-name">
+                        <i class="fas fa-user"></i> Player Name
+                    </label>
+                    <input 
+                        type="text" 
+                        id="player-name" 
+                        placeholder="Enter your name..."
+                        maxlength="20"
+                        required
+                    >
+                    <div class="input-hint">Max 20 characters</div>
+                </div>
+
+                <div class="form-group">
+                    <label for="player-avatar">
+                        <i class="fas fa-smile"></i> Choose Avatar
+                    </label>
+                    <div class="avatar-selection">
+                        <div class="avatar-option selected" data-avatar="user">
+                            <i class="fas fa-user"></i>
+                        </div>
+                        <div class="avatar-option" data-avatar="robot">
+                            <i class="fas fa-robot"></i>
+                        </div>
+                        <div class="avatar-option" data-avatar="gamepad">
+                            <i class="fas fa-gamepad"></i>
+                        </div>
+                        <div class="avatar-option" data-avatar="crown">
+                            <i class="fas fa-crown"></i>
+                        </div>
+                        <div class="avatar-option" data-avatar="star">
+                            <i class="fas fa-star"></i>
+                        </div>
+                        <div class="avatar-option" data-avatar="rocket">
+                            <i class="fas fa-rocket"></i>
+                        </div>
+                    </div>
+                </div>
+
+                <button type="submit" class="btn-login">
+                    <i class="fas fa-play"></i> Start Playing
+                </button>
+
+                <div class="login-footer">
+                    <div class="feature-list">
+                        <div class="feature-item">
+                            <i class="fas fa-check"></i>
+                            <span>100 Challenging Levels</span>
+                        </div>
+                        <div class="feature-item">
+                            <i class="fas fa-check"></i>
+                            <span>Track Your Progress</span>
+                        </div>
+                        <div class="feature-item">
+                            <i class="fas fa-check"></i>
+                            <span>Unlock Achievements</span>
+                        </div>
+                    </div>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Main Game Screen (Initially Hidden) -->
+    <div id="game-screen" class="game-screen" style="display: none;">
+        <div class="container">
+            <header class="header">
+                <h1><i class="fas fa-puzzle-piece"></i> Sudoku Master</h1>
+                <div class="user-profile">
+                    <div class="user-avatar" id="user-avatar">
+                        <i class="fas fa-user"></i>
+                    </div>
+                    <span class="user-name" id="user-name">Player</span>
+                    <button id="logout-btn" class="logout-btn" title="Logout">
+                        <i class="fas fa-sign-out-alt"></i>
+                    </button>
+                </div>
+            </header>
+
+            <div class="main-content">
+                <aside class="sidebar">
+                    <div class="level-panel">
+                        <h3>Level Selection</h3>
+                        <div class="level-info">
+                            <div class="current-level-display">
+                                <span class="level-label">Current Level:</span>
+                                <span class="level-value" id="current-level-big">1</span>
+                            </div>
+                            <div class="level-progress">
+                                <span class="progress-label">Progress:</span>
+                                <div class="progress-bar">
+                                    <div class="progress-fill" id="level-progress-fill"></div>
+                                </div>
+                                <span class="progress-text" id="level-progress-text">1/100</span>
+                            </div>
+                        </div>
+                        <div class="level-buttons">
+                            <button id="prev-level-btn" class="level-nav-btn" title="Previous Level">
+                                <i class="fas fa-chevron-left"></i>
+                            </button>
+                            <button id="start-level-btn" class="start-level-btn">
+                                <i class="fas fa-play"></i> Start Level <span id="start-level-number">1</span>
+                            </button>
+                            <button id="next-level-btn" class="level-nav-btn" title="Next Level">
+                                <i class="fas fa-chevron-right"></i>
+                            </button>
+                        </div>
+                        <div class="quick-levels">
+                            <h4>Quick Jump</h4>
+                            <div class="level-grid" id="level-grid">
+                                <!-- سيتم ملؤها ديناميكياً -->
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="stats-panel">
+                        <h3>Statistics</h3>
+                        <div class="stat-item">
+                            <span class="stat-label">Games Played</span>
+                            <span class="stat-value" id="games-played">0</span>
+                        </div>
+                        <div class="stat-item">
+                            <span class="stat-label">Best Time</span>
+                            <span class="stat-value" id="best-time">--:--</span>
+                        </div>
+                        <div class="stat-item">
+                            <span class="stat-label">Win Rate</span>
+                            <span class="stat-value" id="win-rate">0%</span>
+                        </div>
+                    </div>
+                </aside>
+
+                <main class="game-area">
+                    <div class="game-header">
+                        <div class="game-info">
+                            <div class="timer">
+                                <i class="fas fa-clock"></i>
+                                <span id="time">00:00</span>
+                            </div>
+                            <div class="mistakes">
+                                <i class="fas fa-times-circle"></i>
+                                <span id="mistakes">0/3</span>
+                            </div>
+                            <div class="hints">
+                                <i class="fas fa-lightbulb"></i>
+                                <span id="hints">3</span>
+                            </div>
+                            <div class="level-display">
+                                <i class="fas fa-chart-line"></i>
+                                <span id="current-level-display">Level 1</span>
+                            </div>
+                        </div>
+
+                        <div class="game-controls-top">
+                            <button id="theme-toggle" class="icon-btn" title="Toggle Theme">
+                                <i class="fas fa-moon"></i>
+                            </button>
+                        </div>
+                    </div>
+
+                    <div class="game-container" id="game-container">
+                        <!-- شاشة الترحيب -->
+                        <div class="welcome-screen" id="welcome-screen">
+                            <div class="welcome-content">
+                                <div class="welcome-icon">
+                                    <i class="fas fa-puzzle-piece"></i>
+                                </div>
+                                <h2>Welcome to Sudoku Master!</h2>
+                                <p>Select a level and click "Start Level" to begin your puzzle journey.</p>
+                                <div class="current-level-info">
+                                    <div class="level-badge-large">
+                                        <span id="welcome-level">1</span>
+                                    </div>
+                                    <div class="level-status" id="level-status">Ready to Play</div>
+                                </div>
+                                <button id="welcome-start-btn" class="btn-primary welcome-btn">
+                                    <i class="fas fa-play"></i> Start Level
+                                </button>
+                            </div>
+                        </div>
+
+                        <!-- لوحة السودوكو (مخفية في البداية) -->
+                        <div class="game-board-container" id="game-board-container" style="display: none;">
+                            <div id="sudoku-board" class="sudoku-board"></div>
+                            
+                            <div class="controls">
+                                <div class="number-pad">
+                                    <button class="number-btn" data-number="1">1</button>
+                                    <button class="number-btn" data-number="2">2</button>
+                                    <button class="number-btn" data-number="3">3</button>
+                                    <button class="number-btn" data-number="4">4</button>
+                                    <button class="number-btn" data-number="5">5</button>
+                                    <button class="number-btn" data-number="6">6</button>
+                                    <button class="number-btn" data-number="7">7</button>
+                                    <button class="number-btn" data-number="8">8</button>
+                                    <button class="number-btn" data-number="9">9</button>
+                                    <button class="number-btn" id="clear-btn" title="Clear Cell">
+                                        <i class="fas fa-eraser"></i>
+                                    </button>
+                                    <button class="number-btn" id="notes-btn" title="Toggle Notes Mode">
+                                        <i class="fas fa-pencil-alt"></i>
+                                    </button>
+                                </div>
+                                
+                                <div class="action-buttons">
+                                    <button id="new-game-btn" class="btn-secondary">
+                                        <i class="fas fa-sync"></i> Restart
+                                    </button>
+                                    <button id="check-btn" class="btn-secondary">
+                                        <i class="fas fa-check"></i> Check
+                                    </button>
+                                    <button id="solve-btn" class="btn-secondary">
+                                        <i class="fas fa-bolt"></i> Solve
+                                    </button>
+                                    <button id="hint-btn" class="btn-secondary">
+                                        <i class="fas fa-lightbulb"></i> Hint
+                                    </button>
+                                    <button id="undo-btn" class="btn-secondary" title="Undo">
+                                        <i class="fas fa-undo"></i>
+                                    </button>
+                                    <button id="redo-btn" class="btn-secondary" title="Redo">
+                                        <i class="fas fa-redo"></i>
+                                    </button>
+                                    <button id="back-to-levels-btn" class="btn-secondary">
+                                        <i class="fas fa-list"></i> Levels
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="notes-panel" id="notes-panel" style="display: none;">
+                        <h4>Cell Notes</h4>
+                        <div class="notes-grid" id="notes-grid">
+                            <!-- سيتم ملؤها ديناميكياً -->
+                        </div>
+                    </div>
+                </main>
+            </div>
+
+            <div id="message" class="message"></div>
+
+            <!-- Modal for game completion -->
+            <div id="completion-modal" class="modal">
+                <div class="modal-content">
+                    <span class="close-modal">&times;</span>
+                    <h2>Puzzle Complete!</h2>
+                    <div class="completion-stats">
+                        <div class="stat">
+                            <span class="stat-label">Time</span>
+                            <span class="stat-value" id="completion-time">00:00</span>
+                        </div>
+                        <div class="stat">
+                            <span class="stat-label">Mistakes</span>
+                            <span class="stat-value" id="completion-mistakes">0</span>
+                        </div>
+                        <div class="stat">
+                            <span class="stat-label">Hints Used</span>
+                            <span class="stat-value" id="completion-hints">0</span>
+                        </div>
+                        <div class="stat">
+                            <span class="stat-label">Level</span>
+                            <span class="stat-value" id="completion-level">1</span>
+                        </div>
+                    </div>
+                    <div class="modal-actions">
+                        <button id="next-level-btn" class="btn-primary">Next Level</button>
+                        <button id="play-again-btn" class="btn-secondary">Play Again</button>
+                        <button id="back-to-levels-modal-btn" class="btn-secondary">Level Selection</button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Level Progress Modal -->
+            <div id="level-up-modal" class="modal">
+                <div class="modal-content">
+                    <span class="close-modal">&times;</span>
+                    <h2>Level Complete!</h2>
+                    <div class="level-up-content">
+                        <div class="level-badge">
+                            <i class="fas fa-trophy"></i>
+                            <span id="new-level">2</span>
+                        </div>
+                        <p>Congratulations! You've advanced to level <span id="level-number">2</span></p>
+                    </div>
+                    <div class="modal-actions">
+                        <button id="continue-btn" class="btn-primary">Continue</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="storage.js"></script>
+    <script src="solver.js"></script>
+    <script src="animations.js"></script>
+    <script src="game.js"></script>
+    <script src="script.js"></script>
+</body>
+</html>
